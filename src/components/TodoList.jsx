@@ -26,6 +26,8 @@ function TodoList({ todos, onToggle, onDelete, setTodos }) {
   const handleDragEnd = (event) => {
     const { active, over } = event
 
+    if (!over) return
+
     if (active.id !== over.id) {
       setTodos((items) => {
         const oldIndex = items.findIndex((item) => item.id === active.id)

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import TodoList from './components/TodoList'
 import AddTodo from './components/AddTodo'
 import FilterBar from './components/FilterBar'
@@ -7,13 +7,22 @@ import './App.css'
 
 function App() {
   const [todos, setTodos] = useState(() => {
-    const saved = localStorage.getItem('todos')
-    return saved ? JSON.parse(saved) : []
+    try {
+      const saved = localStorage.getItem('todos')
+      return saved ? JSON.parse(saved) : []
+    } catch (error) {
+      console.error('Failed to load todos from localStorage:', error)
+      return []
+    }
   })
   const [filter, setFilter] = useState('all')
 
   useEffect(() => {
-    localStorage.setItem('todos', JSON.stringify(todos))
+    try {
+      localStorage.setItem('todos', JSON.stringify(todos))
+    } catch (error) {
+      console.error('Failed to save todos to localStorage:', error)
+    }
   }, [todos])
 
   const addTodo = (text) => {
@@ -42,17 +51,17 @@ function App() {
     setTodos(todos.filter(todo => !todo.completed))
   }
 
-  const filteredTodos = todos.filter(todo => {
+  const filteredTodos = useMemo(() => todos.filter(todo => {
     if (filter === 'active') return !todo.completed
     if (filter === 'completed') return todo.completed
     return true
-  })
+  }), [todos, filter])
 
-  const stats = {
+  const stats = useMemo(() => ({
     total: todos.length,
     completed: todos.filter(t => t.completed).length,
     active: todos.filter(t => !t.completed).length
-  }
+  }), [todos])
 
   return (
     <div className="app">
